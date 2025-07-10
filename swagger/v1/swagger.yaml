@@ -1,0 +1,134 @@
+openapi: 3.0.1
+info:
+  title: Job Board API
+  version: v1
+  description: >
+    This is the Job Board API which allows users to sign up, login, view jobs, create jobs, and apply for jobs.
+    It uses JWT authentication for protected routes like creating and applying for jobs.
+
+servers:
+  - url: http://localhost:3000
+    description: Local server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Job:
+      type: object
+      required:
+        - title
+        - description
+        - location
+        - category
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        category:
+          type: string
+
+paths:
+  /signup:
+    post:
+      summary: Register a new user
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - email
+                - password
+              properties:
+                username:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "201":
+          description: User registered successfully
+
+  /login:
+    post:
+      summary: Login and get JWT token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - password
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: JWT token returned
+
+  /jobs:
+    get:
+      summary: Get all jobs
+      tags: [Jobs]
+      responses:
+        "200":
+          description: List of jobs
+
+    post:
+      summary: Create a new job
+      tags: [Jobs]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Job"
+      responses:
+        "201":
+          description: Job created
+
+  /jobs/{id}/apply:
+    post:
+      summary: Apply for a job
+      tags: [Applications]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - cover_letter
+              properties:
+                cover_letter:
+                  type: string
+      responses:
+        "200":
+          description: Application submitted
